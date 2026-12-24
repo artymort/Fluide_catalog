@@ -14,10 +14,19 @@
     <link rel="apple-touch-icon" href="app-icon-192.png" />
     <link rel="stylesheet" href="fonts.css?v=1" />
     <link rel="stylesheet" href="shared-header.css?v=1" />
-    <link rel="stylesheet" href="catalog.css?v=17" />
+    <link rel="stylesheet" href="catalog.css?v=18" />
+    <link rel="stylesheet" href="session.css?v=1" />
   </head>
   <body>
-    <div class="intro" hidden>
+    <div class="intro">
+      <script>
+        // Decide before the menu is parsed, without waiting for scripts or video.
+        const fromCatalog = document.referrer && new URL(document.referrer).origin === location.origin;
+        if (location.hash === "#start" || location.hash === "#menu") {
+          history.replaceState({ entered: location.hash === "#menu" }, "", location.pathname + location.search);
+        }
+        if (history.state?.entered ?? Boolean(fromCatalog)) document.currentScript.parentElement.hidden = true;
+      </script>
       <video muted loop playsinline preload="none" poster="images/menu/petals.webp" aria-hidden="true"></video>
       <button class="enter" type="button">Перейти в каталог</button>
       <img src="логотип FLUIDE белый.svg" alt="FLUIDE ATELIER" />
@@ -66,6 +75,7 @@
       </nav>
     </main>
     <script src="pwa.js?v=38"></script>
-    <script src="catalog.js?v=3"></script>
+    <script src="session.js?v=1"></script>
+    <script src="catalog.js?v=4"></script>
   </body>
 </html>

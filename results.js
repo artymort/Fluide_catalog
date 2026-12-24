@@ -82,7 +82,7 @@ function saveCatalogState() {
     ["subtype", "catalogGender", "catalogFamily", "occasion", "season"].forEach((key) => {
       setRepeatedParam(params, key, selectedValues(key));
     });
-    history.replaceState(null, "", `${catalogPage}?${params.toString()}`);
+    history.replaceState(history.state, "", `${catalogPage}?${params.toString()}`);
     return;
   }
   const scalarState = {
@@ -100,7 +100,7 @@ function saveCatalogState() {
   setRepeatedParam(params, "filterConcentration", selectedValues("concentration"));
   setRepeatedParam(params, "filterIntensity", selectedValues("intensity"));
   const query = params.toString();
-  history.replaceState(null, "", `${catalogPage}${query ? `?${query}` : ""}`);
+  history.replaceState(history.state, "", `${catalogPage}${query ? `?${query}` : ""}`);
 }
 
 function recommendationScore(item) {
@@ -369,7 +369,7 @@ resetButton.addEventListener("click", () => {
     if (key !== "mode") recommendationParams.delete(key);
   });
   catalogStateKeys.forEach((key) => recommendationParams.delete(key));
-  history.replaceState(null, "", usesCatalogSections
+  history.replaceState(history.state, "", usesCatalogSections
     ? `${catalogPage}?${isAllMode ? "" : "mode=selection&"}section=${activeSection}`
     : "results.html?mode=selection");
   applyFilters();

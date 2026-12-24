@@ -20,6 +20,7 @@ function showIntro(event) {
   window.scrollTo(0, 0);
   main.inert = true;
   intro.hidden = false;
+  document.dispatchEvent(new Event("fluide-intro"));
   if (event?.detail === 0) enter.focus({ preventScroll: true });
   playIntro();
 }
@@ -53,6 +54,7 @@ async function openMenu(event) {
   intro.inert = false;
   main.inert = false;
   video.pause();
+  document.dispatchEvent(new Event("fluide-menu"));
   if (event.detail === 0) home.focus({ preventScroll: true });
 }
 
@@ -66,9 +68,7 @@ window.addEventListener("pageshow", () => {
 });
 
 // Internal links and returning from any catalogue section should skip the welcome screen.
-const internal = document.referrer && new URL(document.referrer).origin === location.origin;
-const entered = history.state?.entered ?? Boolean(internal);
-if (entered) {
+if (intro.hidden) {
   history.replaceState({ ...history.state, entered: true }, "");
 } else {
   showIntro();

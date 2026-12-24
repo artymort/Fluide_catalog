@@ -1,0 +1,170 @@
+/* Shared by the launch screen and the idle screen over a paused selection. */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: #eab6a8 url("images/menu/petals.webp") center / cover;
+  clip-path: inset(0 round 0);
+}
+.intro video { width: 100%; height: 100%; object-fit: cover; }
+.intro::after { content: ""; position: absolute; inset: 72% 0 0; background: linear-gradient(transparent, #34041c85); pointer-events: none; }
+.intro img { z-index: 1; }
+.intro img { position: absolute; width: clamp(160px,17%,290px); bottom: 4.5%; left: 50%; transform: translateX(-50%); }
+.enter, .glass {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  font: 400 1em/1.12 "Mazzard H", Arial, sans-serif;
+  color: #5a162d;
+  font-size: clamp(18px, 1.95vw, 34px);
+  text-align: center;
+  width: min(15.8em, 90vw);
+  height: 3.68em;
+  border-radius: 5em;
+  background:
+    radial-gradient(ellipse 21% 85% at 101% 33%, #db54675e, transparent 80%),
+    radial-gradient(ellipse 17% 80% at 0% 71%, #ffad8266, transparent 76%),
+    linear-gradient(175deg, #fffefce8, #eeeff5db 48%, #fffef2da 96%);
+  backdrop-filter: blur(8px);
+  box-shadow:
+    0 .45em .78em -.32em #93342152,
+    0 .06em .38em #fff7eb6b,
+    inset .05em .05em .12em #ffffffa6,
+    inset 0 -.11em .19em #fffffbd9,
+    inset 0 .24em .55em #ac778533;
+}
+/* Reflections on the two curved ends of the milk glass. */
+:is(.enter, .glass)::before, :is(.enter, .glass)::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  width: 31%;
+  height: 42%;
+  border-radius: 1.8em 0 0 .4em;
+  background: radial-gradient(ellipse at 0 0, white 12%, #fffc 36%, transparent 76%);
+  mask-image: radial-gradient(ellipse 75% 125% at 73% 144%, transparent 94%, black 102%);
+}
+:is(.enter, .glass)::before {
+  top: 10%;
+  left: 3.5%;
+}
+:is(.enter, .glass)::after {
+  bottom: 4%;
+  right: 3.5%;
+  transform: rotate(180deg);
+  background: radial-gradient(ellipse at 20% 0, white 12%, transparent 65%);
+  mask-image: radial-gradient(ellipse 73% 130% at 69% 138%, transparent 93%, black 103%);
+  filter: blur(.04em);
+}
+
+body:has(.session-layer[open]) { overflow: hidden !important; }
+.session-layer {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 16px;
+  border: none;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  background: transparent;
+  color: #434865;
+  font: 400 18px/1.35 "Mazzard H", Arial, sans-serif;
+}
+.session-layer[open] { display: grid; place-items: center; }
+.session-layer .intro, .session-panel { outline: none; }
+.session-layer::backdrop { background: rgb(26 23 46 / 48%); backdrop-filter: blur(7px); }
+.session-layer [hidden] { display: none; }
+.session-layer .intro { z-index: 0; }
+.session-panel {
+  position: relative;
+  width: min(100%, 550px);
+  padding: clamp(22px, 4vw, 42px);
+  border-radius: 26px;
+  background: #f9f5ec;
+  box-shadow: 0 16px 70px #29132538;
+  text-align: center;
+}
+.session-panel h2 { font-size: clamp(25px, 3vw, 34px); font-weight: 400; line-height: 1.12; margin: 0; }
+.session-panel p { margin: 14px auto 0; max-width: 37ch; font-size: clamp(16px, 1.7vw, 19px); }
+.session-clock {
+  display: grid;
+  place-items: center;
+  width: 82px;
+  height: 82px;
+  margin: 0 auto 24px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #f9f5ec 87%, transparent 90%),
+    conic-gradient(#98455c var(--remaining), #ead9d4 0);
+  font-size: 32px;
+  font-variant-numeric: tabular-nums;
+}
+.session-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+.session-layer:not(.session-choice) .session-actions button {
+  flex: 1 1 170px;
+  min-height: 56px;
+  padding: 12px;
+  border: none;
+  border-radius: 32px;
+  color: white;
+  background: #434865;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+.session-layer:not(.session-choice) .session-actions button + button { color: #434865; background: #efc8bf; }
+.session-layer button:focus-visible { outline: 3px solid #434865; outline-offset: 3px; }
+
+/* The recovery choice belongs to the petal screen, without a modal card. */
+.session-choice .session-panel {
+  bottom: 3vh;
+  width: min(94%, 660px);
+  padding: 0;
+  color: #57162c;
+  box-shadow: none;
+  background: none;
+}
+.session-choice .session-panel::before {
+  content: "";
+  position: absolute;
+  inset: -35% -15%;
+  background: radial-gradient(ellipse, #ffe4d5eb 10%, #ffe1ce85 48%, transparent 72%);
+  pointer-events: none;
+}
+.session-choice .session-panel > * { position: relative; }
+.session-choice h2 { font-size: clamp(30px, 3.2vw, 48px); letter-spacing: -.025em; }
+.session-choice p { max-width: 33ch; margin-top: 12px; }
+.session-choice .session-actions {
+  gap: 18px;
+  justify-content: center;
+  margin-top: clamp(22px, 4vh, 36px);
+}
+.session-choice .session-actions button {
+  position: relative;
+  inset: auto;
+  transform: none;
+  flex: none;
+  width: min(42%, 235px);
+  height: 3.35em;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  border: none;
+  font-size: clamp(18px, 1.65vw, 24px);
+  color: #5a162d;
+  border-radius: 5em;
+}
+.session-choice .session-actions button + button {
+  background: #ffede485;
+  backdrop-filter: blur(8px);
+  box-shadow: inset 0 1px 3px white, inset 0 -2px 6px #fff9, 0 6px 12px #93342120;
+}
+@media (max-width: 580px) {
+  .session-choice .session-actions { flex-direction: column; align-items: center; gap: 12px; }
+  .session-choice .session-actions button { width: min(100%, 260px); }
+}

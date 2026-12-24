@@ -122,64 +122,6 @@ h1 {
 .secondary:last-child { background: var(--pink); }
 .secondary svg:not(.arrow) { width: 1.44em; height: 1.44em; }
 
-/* Clip the intro to the collection's actual bounds on entry. */
-.intro {
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  background: #eab6a8 url("images/menu/petals.webp") center / cover;
-  clip-path: inset(0 round 0);
-}
-.intro video { width: 100%; height: 100%; object-fit: cover; }
-.intro::after { content: ""; position: absolute; inset: 72% 0 0; background: linear-gradient(transparent, #34041c85); pointer-events: none; }
-.intro img { z-index: 1; }
-.intro img { position: absolute; width: clamp(160px,17%,290px); bottom: 4.5%; left: 50%; transform: translateX(-50%); }
-.enter {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  color: #5a162d;
-  font-size: clamp(18px, 1.95vw, 34px);
-  text-align: center;
-  width: min(15.8em, 90vw);
-  height: 3.68em;
-  border-radius: 5em;
-  background:
-    radial-gradient(ellipse 21% 85% at 101% 33%, #db54675e, transparent 80%),
-    radial-gradient(ellipse 17% 80% at 0% 71%, #ffad8266, transparent 76%),
-    linear-gradient(175deg, #fffefce8, #eeeff5db 48%, #fffef2da 96%);
-  backdrop-filter: blur(8px);
-  box-shadow:
-    0 .45em .78em -.32em #93342152,
-    0 .06em .38em #fff7eb6b,
-    inset .05em .05em .12em #ffffffa6,
-    inset 0 -.11em .19em #fffffbd9,
-    inset 0 .24em .55em #ac778533;
-}
-/* Reflections on the two curved ends of the milk glass. */
-.enter::before, .enter::after {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-  width: 31%;
-  height: 42%;
-  border-radius: 1.8em 0 0 .4em;
-  background: radial-gradient(ellipse at 0 0, white 12%, #fffc 36%, transparent 76%);
-  mask-image: radial-gradient(ellipse 75% 125% at 73% 144%, transparent 94%, black 102%);
-}
-.enter::before {
-  top: 10%;
-  left: 3.5%;
-}
-.enter::after {
-  bottom: 4%;
-  right: 3.5%;
-  transform: rotate(180deg);
-  background: radial-gradient(ellipse at 20% 0, white 12%, transparent 65%);
-  mask-image: radial-gradient(ellipse 73% 130% at 69% 138%, transparent 93%, black 103%);
-  filter: blur(.04em);
-}
 body:has(.intro:not([hidden])) { overflow: hidden; }
 @media (max-width: 700px), (max-aspect-ratio: 1/1) {
   main { display: block; height: auto; min-height: 100dvh; padding: max(18px,env(safe-area-inset-top)) 14px max(22px,env(safe-area-inset-bottom)); }
