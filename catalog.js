@@ -1,45 +1,4 @@
-const collection = [
- ['Мания','Клубничный смор, черная смородина','Цветок апельсина, жасмин','Ваниль, карамель, амбра, мускус'],
- ['Цедра','Ветивер, бергамот, лимон'],
- ['Эдем','Слива, вишня','Ирис, белая фрезия, орхидея','Амбра, мускус, ваниль'],
- ['Ганаш','Мандарин, мускатный орех','Белый шоколад, ваниль','Цветок миндаля, персик, цветок вишни'],
- ['Альтер Эго','Кардамон, герань, розовый перец','Пачули, корица, роза','Кожа, уд, амбра'],
- ['Магнетизм','Кардамон, герань, розовый перец','Пачули, корица, роза','Кожа, уд, амбра']
-];
-
-const dialog = document.querySelector("#authors");
-const scents = dialog.querySelector(".scents");
-const notes = dialog.querySelector(".notes");
 const banner = document.querySelector(".collection");
-
-function showScent(index) {
-  const [name, ...pyramid] = collection[index];
-  const labels = pyramid.length === 1 ? ["Ноты"] : ["Верхние ноты", "Сердце", "База"];
-  Array.from(scents.children).forEach((button, i) => button.setAttribute("aria-pressed", i === index));
-  const title = document.createElement("h3");
-  title.textContent = name;
-  notes.replaceChildren(title);
-  pyramid.forEach((value, i) => {
-    const row = document.createElement("p");
-    const label = document.createElement("span");
-    label.textContent = labels[i];
-    row.append(label, value);
-    notes.append(row);
-  });
-}
-
-collection.forEach(([name], index) => {
-  const button = document.createElement("button");
-  button.textContent = name;
-  button.addEventListener("click", () => showScent(index));
-  scents.append(button);
-});
-banner.addEventListener("click", () => {
-  showScent(0);
-  dialog.showModal();
-});
-dialog.querySelector(".close").addEventListener("click", () => dialog.close());
-
 const intro = document.querySelector(".intro");
 const video = intro.querySelector("video");
 const enter = intro.querySelector(".enter");
