@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#f4f0e6" />
+    <meta name="theme-color" content="#191c31" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -14,74 +14,74 @@
     <link rel="apple-touch-icon" href="app-icon-192.png" />
     <link rel="stylesheet" href="fonts.css?v=1" />
     <link rel="stylesheet" href="shared-header.css?v=1" />
-    <link rel="stylesheet" href="catalog.css?v=13" />
-    <link rel="stylesheet" href="mobile.css?v=1" />
+    <link rel="stylesheet" href="catalog.css?v=14" />
   </head>
   <body>
-    <main class="menu-screen">
-      <header class="menu-header">
-        <a class="site-logo-link" href="index.html" aria-label="Перейти в главное меню">
-          <img class="menu-logo" src="логотип FLUIDE сниний.svg" alt="FLUIDE ATELIER" />
-        </a>
-        <button class="site-cart site-header-actions" type="button" aria-label="Выбранные товары: 0">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 7h16l-1.4 12H5.4L4 7Z" />
-            <path d="M8 9V6a4 4 0 0 1 8 0v3" />
-          </svg>
+    <div class="intro" hidden>
+      <video muted loop playsinline preload="none" poster="images/menu/petals.webp" aria-hidden="true"></video>
+      <button class="enter" type="button">Перейти в каталог</button>
+      <img src="логотип FLUIDE белый.svg" alt="FLUIDE ATELIER" />
+    </div>
+    <main>
+      <header>
+        <button class="home" type="button" aria-label="Повторить заставку">
+          <img src="логотип FLUIDE белый.svg" alt="FLUIDE ATELIER" />
+        </button>
+        <h1>Откройте свой аромат</h1>
+        <button class="site-cart" type="button" aria-label="Выбранные товары: 0">
+          <svg viewBox="0 0 44 44" aria-hidden="true"><path d="M6 14H38L36 38H8ZM15 18V11A7 7 0 1 1 29 11V18"/></svg>
           <span class="site-cart__count">0</span>
         </button>
       </header>
-
-      <section class="menu-content" aria-labelledby="menu-title">
-        <div class="menu-heading">
-          <p class="menu-kicker">Добро пожаловать в FLUIDE ATELIER</p>
-          <h1 id="menu-title">Откройте свой аромат</h1>
-        </div>
-
-        <nav class="menu-grid" aria-label="Главное меню каталога">
-          <a class="menu-card menu-card--featured menu-card--primary" href="selection.html">
-            <span class="menu-card__number">01</span>
-            <span class="menu-card__title">Подобрать аромат</span>
-            <span class="menu-card__caption">Ответьте на несколько вопросов</span>
-          </a>
-
-          <a class="menu-card menu-card--featured menu-card--blue" href="all.html">
-            <span class="menu-card__number">02</span>
-            <span class="menu-card__title">Все ароматы</span>
-            <span class="menu-card__caption">Полный каталог ароматов FLUIDE ATELIER</span>
-          </a>
-
-          <a class="menu-card menu-card--peach" href="wardrobe.html">
-            <span class="menu-card__number">03</span>
-            <span class="menu-card__title">Парфюмерный гардероб</span>
-            <span class="menu-card__caption">Четыре аромата для разных состояний</span>
-          </a>
-
-          <a class="menu-card menu-card--season" href="hits.html">
-            <span class="menu-card__number">04</span>
-            <span class="menu-card__title">Хиты сезона</span>
-            <span class="menu-card__caption">Актуальный выбор наших гостей</span>
-          </a>
-
-          <a class="menu-card menu-card--pink" href="coming-soon.html?section=actions">
-            <span class="menu-card__number">05</span>
-            <span class="menu-card__title">Акции</span>
-            <span class="menu-card__caption">Специальные предложения FLUIDE ATELIER</span>
-          </a>
-
-          <a class="menu-card menu-card--pearl" href="coming-soon.html?section=exclusive">
-            <span class="menu-card__number">06</span>
-            <span class="menu-card__title">Эксклюзивные ароматы</span>
-            <span class="menu-card__caption">Особенная коллекция бренда</span>
-          </a>
-        </nav>
-      </section>
+      <nav class="menu" aria-label="Главное меню каталога">
+        <a class="primary wardrobe" href="wardrobe.html">
+          <span class="title">Парфюмерный гардероб</span>
+          <span class="caption">4 аромата для разных случаев</span>
+          <span class="gift"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M4 15H40V23H4ZM7 23V39H37V23M22 15V39M22 15C-1 16 11 -9 22 15C45 16 33 -9 22 15"/></svg>1 аромат в подарок</span>
+          <span class="action"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M17 12a5 5 0 1 1 7 4.6Q22 17.6 22 21L3 33Q1 35 4 36H40Q43 35 41 33L22 21"/></svg>Собрать гардероб<svg class="arrow" viewBox="0 0 44 44" aria-hidden="true"><path d="M6 22H38M25 9L38 22L25 35"/></svg></span>
+        </a>
+        <a class="primary selection" href="selection.html">
+          <span class="title">Подобрать аромат</span>
+          <span class="caption">Ответьте на 4 вопроса</span>
+          <span class="action"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M18 4Q19 21 34 22Q19 23 18 39Q17 23 2 22Q17 21 18 4ZM34 2V12M29 7H39"/></svg>Начать подбор<svg class="arrow" viewBox="0 0 44 44" aria-hidden="true"><path d="M6 22H38M25 9L38 22L25 35"/></svg></span>
+        </a>
+        <a class="primary catalog" href="all.html">
+          <span class="title">Все ароматы</span>
+          <span class="caption">Поиск по названию или номеру</span>
+          <span class="action"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M5 5H18V18H5ZM26 5H39V18H26ZM5 26H18V39H5ZM26 26H39V39H26Z"/></svg>Открыть каталог<svg class="arrow" viewBox="0 0 44 44" aria-hidden="true"><path d="M6 22H38M25 9L38 22L25 35"/></svg></span>
+        </a>
+        <button class="collection" type="button" aria-haspopup="dialog" aria-controls="authors">
+          <span>Авторская коллекция<span class="caption">Откройте ароматы FLUIDE ATELIER</span></span>
+          <svg class="arrow" viewBox="0 0 44 44" aria-hidden="true"><path d="M6 22H38M25 9L38 22L25 35"/></svg>
+        </button>
+        <a class="secondary" href="hits.html">
+          <svg viewBox="0 0 44 44" aria-hidden="true"><path d="M32 22A10 10 0 1 1 12 22A10 10 0 1 1 32 22ZM22 2V7M22 37V42M2 22H7M37 22H42M8 8L11 11M33 33L36 36M8 36L11 33M33 11L36 8"/></svg>
+          <span>Хиты сезона</span>
+          <svg class="arrow" viewBox="0 0 44 44" aria-hidden="true"><path d="M6 22H38M25 9L38 22L25 35"/></svg>
+        </a>
+        <a class="secondary" href="coming-soon.html?section=actions">
+          <svg viewBox="0 0 44 44" aria-hidden="true"><path d="M4 15H40V23H4ZM7 23V39H37V23M22 15V39M22 15C-1 16 11 -9 22 15C45 16 33 -9 22 15"/></svg>
+          <span>Акции</span>
+          <svg class="arrow" viewBox="0 0 44 44" aria-hidden="true"><path d="M6 22H38M25 9L38 22L25 35"/></svg>
+        </a>
+        <a class="secondary" href="coming-soon.html?section=exclusive">
+          <svg viewBox="0 0 44 44" aria-hidden="true"><path d="M2 16L11 5H33L42 16L22 39ZM2 16H42M11 5L15 16L22 39L29 16L33 5M15 16L22 5L29 16"/></svg>
+          <span>Эксклюзивные ароматы</span>
+          <svg class="arrow" viewBox="0 0 44 44" aria-hidden="true"><path d="M6 22H38M25 9L38 22L25 35"/></svg>
+        </a>
+      </nav>
     </main>
-
-    <div class="rotate-message" role="status">
-      <img src="логотип FLUIDE сниний.svg" alt="FLUIDE ATELIER" />
-      <p>Поверните устройство горизонтально</p>
-    </div>
+    <dialog id="authors" aria-labelledby="authors-title">
+      <header>
+        <h2 id="authors-title">Авторская коллекция</h2>
+        <button type="button" class="close" aria-label="Закрыть">×</button>
+      </header>
+      <div class="details">
+        <nav class="scents" aria-label="Ароматы коллекции"></nav>
+        <div class="notes" aria-live="polite"></div>
+      </div>
+    </dialog>
     <script src="pwa.js?v=38"></script>
+    <script src="catalog.js?v=1"></script>
   </body>
 </html>
