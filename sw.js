@@ -1,4 +1,4 @@
-const CACHE_NAME = "fluide-shell-v109";
+const CACHE_NAME = "fluide-shell-v110";
 const APP_SHELL = [
   "./mobile.css?v=1",
   "./",
@@ -16,11 +16,10 @@ const APP_SHELL = [
   "./coming-soon.html?section=actions",
   "./fonts.css?v=1",
   "./shared-header.css?v=1",
-  "./catalog.css?v=16",
-  "./catalog.js?v=2",
+  "./catalog.css?v=17",
+  "./catalog.js?v=3",
   "./images/menu/author-cover.webp",
   "./images/menu/petals.webp",
-  "./images/menu/drop.webp",
   "./логотип FLUIDE белый.svg",
   "./selection.css?v=7",
   "./results.css?v=14",

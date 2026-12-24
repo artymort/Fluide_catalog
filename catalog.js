@@ -15,12 +15,12 @@ function playIntro() {
   video.play().catch(() => { /* Keep the static poster when autoplay is unavailable. */ });
 }
 
-function showIntro() {
+function showIntro(event) {
   history.replaceState({ ...history.state, entered: false }, "");
   window.scrollTo(0, 0);
   main.inert = true;
   intro.hidden = false;
-  enter.focus({ preventScroll: true });
+  if (event?.detail === 0) enter.focus({ preventScroll: true });
   playIntro();
 }
 
