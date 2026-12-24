@@ -60,7 +60,7 @@ h1 {
   gap: var(--gap);
   min-height: 0;
 }
-.menu > * { border-radius: var(--radius); border: 1px solid #43486552; }
+.menu > * { border-radius: var(--radius); }
 .menu svg {
   flex: none;
   width: 1.65em;
