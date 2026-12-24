@@ -7,12 +7,14 @@
   const idleMs = 180000;
   const warningMs = 20000;
   const recoveryMs = 600000;
+  const choiceMs = 30000;
   const deadlineKey = "fluide-session-until";
   const generationKey = "fluide-session-generation";
   const launch = document.querySelector("body > .intro");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const generation = sessionStorage.getItem(generationKey) || "0";
   let deadline = Number(sessionStorage.getItem(deadlineKey));
+  let choiceUntil = 0;
   let timer;
   let mode = "active";
   let lastWrite = 0;
@@ -84,6 +86,7 @@
 
   function show(next) {
     if (next === mode) return;
+    const returning = mode === "choice" && next === "paused";
     mode = next;
     const warning = mode === "warning";
     layer.classList.toggle("session-choice", mode === "choice");
@@ -100,6 +103,9 @@
       finish.textContent = warning ? "Завершить" : "Начать заново";
     }
     if (!layer.open) layer.showModal();
+    if (returning && !reduced.matches) {
+      enter.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 360, easing: "ease-out" });
+    }
     (panel.hidden ? splash : panel).focus({ preventScroll: true });
     play();
   }
@@ -109,14 +115,21 @@
     if (mode === "finished") return;
     if (stale()) return goHome(false);
     if (!deadline) return;
-    const remaining = deadline - Date.now();
+    const now = Date.now();
+    const remaining = deadline - now;
     if (remaining > 0) {
       timer = setTimeout(check, remaining);
     } else if (remaining <= -warningMs - recoveryMs) {
       endSession(false);
     } else if (remaining <= -warningMs) {
-      if (mode !== "choice") show("paused");
-      timer = setTimeout(check, remaining + warningMs + recoveryMs);
+      // Reopening the choice never moves the original recovery deadline.
+      const recoveryLeft = remaining + warningMs + recoveryMs;
+      if (mode === "choice" && choiceUntil > now) {
+        timer = setTimeout(check, Math.min(choiceUntil - now, recoveryLeft));
+      } else {
+        show("paused");
+        timer = setTimeout(check, recoveryLeft);
+      }
     } else {
       show("warning");
       const seconds = Math.ceil((remaining + warningMs) / 1000);
@@ -149,7 +162,10 @@
 
   enter.addEventListener("click", () => {
     check();
-    if (mode === "paused") show("choice");
+    if (mode !== "paused") return;
+    choiceUntil = Date.now() + choiceMs;
+    show("choice");
+    check();
   });
   resume.addEventListener("click", () => {
     const before = mode;
@@ -163,7 +179,10 @@
   });
   layer.addEventListener("cancel", event => {
     event.preventDefault();
-    if (mode === "choice") show("paused");
+    if (mode === "choice") {
+      show("paused");
+      check();
+    }
   });
   for (const type of ["pointerdown", "pointermove", "keydown", "input", "wheel", "click"]) {
     document.addEventListener(type, activity, true);
