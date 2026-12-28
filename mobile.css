@@ -766,24 +766,6 @@
     padding: 20px;
   }
 
-  .profile-focus {
-    margin-top: 22px;
-  }
-
-  .profile-search-panel {
-    padding: 16px;
-  }
-
-  .favorite-search input {
-    height: 54px;
-    padding: 0 14px;
-    font-size: 16px;
-  }
-
-  .search-result {
-    grid-template-columns: 38px minmax(0, 1fr);
-  }
-
   .choice-grid--moods .choice-card,
   .choice-grid--dislikes .choice-card,
   .choice-card {

@@ -163,7 +163,6 @@ body {
 .role-card button:focus-visible,
 .reaction:focus-visible,
 .fitting-card__link:focus-visible,
-.favorite-remove:focus-visible,
 .dialog-close:focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 3px;
@@ -332,95 +331,6 @@ body {
 .gender-choice:nth-child(3).is-selected { border-color: var(--white); box-shadow: inset 0 0 0 1px var(--white); }
 .gender-choice:focus-within { outline: 3px solid var(--ink); outline-offset: 3px; }
 
-.profile-focus {
-  width: min(780px, 100%);
-  margin: clamp(26px, 4.5vh, 50px) auto 0;
-}
-
-.profile-search-panel {
-  padding: clamp(22px, 3vw, 34px);
-  border: 1px solid rgb(67 72 101 / 16%);
-  border-radius: 8px;
-  background: rgb(255 255 255 / 38%);
-}
-
-.favorite-search { position: relative; }
-
-.favorite-search input {
-  width: 100%;
-  height: 64px;
-  padding: 0 20px;
-  border: 1px solid rgb(67 72 101 / 20%);
-  border-radius: 8px;
-  color: var(--ink);
-  background: rgb(255 255 255 / 70%);
-  font-size: 16px;
-  outline: none;
-}
-
-.favorite-search input:focus { border-color: var(--ink); }
-
-.search-results {
-  position: absolute;
-  z-index: 4;
-  top: calc(100% + 6px);
-  left: 0;
-  width: 100%;
-  max-height: 250px;
-  padding: 6px;
-  overflow-y: auto;
-  border: 1px solid rgb(67 72 101 / 18%);
-  border-radius: 8px;
-  background: #fbf9f3;
-  box-shadow: 0 16px 36px rgb(67 72 101 / 16%);
-}
-
-.search-result {
-  display: grid;
-  grid-template-columns: 46px 1fr;
-  gap: 10px;
-  width: 100%;
-  padding: 10px;
-  border: 0;
-  border-radius: 6px;
-  color: var(--ink);
-  background: transparent;
-  text-align: left;
-  cursor: pointer;
-}
-
-.search-result:hover { background: rgb(159 182 223 / 24%); }
-.search-result span { font-size: 12px; opacity: .6; }
-.search-result strong { font-weight: 400; }
-.search-result small { display: block; margin-top: 2px; opacity: .58; }
-
-.favorite-list { display: grid; gap: 8px; margin-top: 12px; }
-
-.favorite-search-hint {
-  margin: 9px 2px 0;
-  color: rgb(67 72 101 / 56%);
-  font-size: 12px;
-  line-height: 1.4;
-}
-
-.favorite-list--profile:not(:empty) { margin-top: 18px; }
-
-.favorite-item {
-  display: grid;
-  grid-template-columns: 42px 1fr 34px;
-  align-items: center;
-  gap: 10px;
-  min-height: 52px;
-  padding: 7px 8px 7px 12px;
-  border: 1px solid rgb(67 72 101 / 14%);
-  border-radius: 8px;
-  background: rgb(255 255 255 / 40%);
-}
-
-.favorite-item span { font-size: 12px; opacity: .6; }
-.favorite-item strong { font-weight: 400; }
-
-.favorite-remove,
 .dialog-close {
   display: grid;
   place-items: center;
@@ -433,59 +343,6 @@ body {
   font-size: 22px;
   cursor: pointer;
 }
-
-.profile-or {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin: 20px 0;
-  color: rgb(67 72 101 / 46%);
-  font-size: 12px;
-  text-transform: uppercase;
-}
-
-.profile-or::before,
-.profile-or::after {
-  flex: 1;
-  height: 1px;
-  background: rgb(67 72 101 / 14%);
-  content: "";
-}
-
-.novice-option {
-  position: relative;
-  display: grid;
-  grid-template-columns: 24px minmax(0, 1fr);
-  align-items: center;
-  gap: 15px;
-  min-height: 76px;
-  padding: 14px 18px;
-  border: 1px solid rgb(67 72 101 / 18%);
-  border-radius: 8px;
-  background: rgb(255 255 255 / 38%);
-  cursor: pointer;
-}
-
-.novice-option input { position: absolute; opacity: 0; }
-
-.novice-option__mark {
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border: 1px solid rgb(67 72 101 / 32%);
-  border-radius: 50%;
-}
-
-.novice-option strong,
-.novice-option small { display: block; }
-.novice-option strong { font-size: 15px; font-weight: 400; }
-.novice-option small { margin-top: 4px; color: rgb(67 72 101 / 58%); font-size: 12px; }
-.novice-option.is-selected { color: var(--white); border-color: var(--ink); background: var(--ink); }
-.novice-option.is-selected small { color: rgb(255 255 255 / 68%); }
-.novice-option.is-selected .novice-option__mark { border-color: var(--white); }
-.novice-option.is-selected .novice-option__mark::after { width: 10px; height: 10px; border-radius: 50%; background: var(--white); content: ""; }
-.novice-option:focus-within { outline: 3px solid var(--ink); outline-offset: 3px; }
 
 .choice-grid {
   display: grid;

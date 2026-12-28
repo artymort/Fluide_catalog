@@ -108,8 +108,7 @@ const storedRecommendationIds = Array.isArray(storedState?.recommendations) ? st
 const requestedView = new URLSearchParams(window.location.search).get("view");
 const state = {
   gender: ["female", "male", "unisex"].includes(storedState?.gender) ? storedState.gender : null,
-  favorites: Array.isArray(storedState?.favorites) ? storedState.favorites : [],
-  novice: Boolean(storedState?.novice),
+  favorites: [],
   dislikes: Array.isArray(storedState?.dislikes) ? storedState.dislikes : [],
   moods: Array.isArray(storedState?.moods) ? storedState.moods : [],
   roles: Array.isArray(storedState?.roles) && storedState.roles.length === 4 ? storedState.roles : [...defaultRoles],
@@ -131,8 +130,6 @@ function escapeHtml(value) {
 function saveState() {
   sessionStorage.setItem("fluide-wardrobe", JSON.stringify({
     gender: state.gender,
-    favorites: state.favorites,
-    novice: state.novice,
     dislikes: state.dislikes,
     moods: state.moods,
     roles: state.roles,
@@ -145,8 +142,6 @@ function saveState() {
 
 function resetState() {
   state.gender = null;
-  state.favorites = [];
-  state.novice = false;
   state.dislikes = [];
   state.moods = [];
   state.roles = [...defaultRoles];
@@ -168,7 +163,7 @@ function setScreen(screen) {
   content.scrollTop = 0;
   content.classList.toggle("wardrobe-content--fitting", screen === "fitting");
   content.classList.toggle("wardrobe-content--final", screen === "final");
-  const progressStage = ["welcome", "gender", "profile", "dislikes", "moods", "roles", "processing"].includes(screen)
+  const progressStage = ["welcome", "gender", "dislikes", "moods", "roles", "processing"].includes(screen)
     ? "profile"
     : screen === "fitting" ? "fitting" : "wardrobe";
   setProgress(progressStage);
@@ -180,7 +175,7 @@ function renderWelcome() {
     <div class="wardrobe-welcome">
       <p class="wardrobe-kicker">Цифровой парфюмерный стилист FLUIDE</p>
       <h1 class="wardrobe-title">Парфюмерный гардероб</h1>
-      <p class="wardrobe-lead">Расскажите, какие ароматы вам нравятся и как вы хотите звучать. Стилист соберет четыре разных аромата, а консультант подготовит их к примерке.</p>
+      <p class="wardrobe-lead">Расскажите, чего вы избегаете в ароматах и как хотите звучать. Стилист подберет четыре разных аромата, а консультант подготовит их к примерке.</p>
       <div class="wardrobe-actions wardrobe-actions--centered">
         <button class="wardrobe-button" id="start-wardrobe" type="button">Начать подбор</button>
         <button class="wardrobe-button wardrobe-button--secondary" id="show-how" type="button">Как это работает</button>
@@ -193,7 +188,7 @@ function renderWelcome() {
       </div>
       <div class="welcome-process" aria-label="Как проходит подбор">
         <div class="welcome-process__step">
-          <span>01</span><div><h2>Опишите свой вкус</h2><p>Любимые ароматы и границы вкуса.</p></div>
+          <span>01</span><div><h2>Опишите свой вкус</h2><p>Что исключить и как вы хотите звучать.</p></div>
         </div>
         <div class="welcome-process__step">
           <span>02</span><div><h2>Получите четыре образа</h2><p>Четыре разные задачи без повторов.</p></div>
@@ -238,30 +233,18 @@ function renderGender() {
     renderGender();
   }));
   document.querySelector("#gender-back").addEventListener("click", renderWelcome);
-  document.querySelector("#gender-next").addEventListener("click", renderProfile);
+  document.querySelector("#gender-next").addEventListener("click", renderDislikes);
 }
 
 function showHowDialog() {
   dialogContent.innerHTML = `<h2>Персональная примерка</h2>
     <p>Сначала определим границы вашего вкуса и желаемое впечатление. Затем соберем четыре разные роли и подготовим по одному аромату для каждой.</p>
     <div class="dialog-options">
-      <div class="dialog-option"><strong>01. Профиль</strong><span>Любимые ароматы и границы вкуса</span></div>
+      <div class="dialog-option"><strong>01. Профиль</strong><span>Что исключить и как вы хотите звучать</span></div>
       <div class="dialog-option"><strong>02. Примерка</strong><span>Четыре пронумерованных блоттера</span></div>
       <div class="dialog-option"><strong>03. Гардероб</strong><span>Готовый комплект с выбором объема</span></div>
     </div>`;
   dialog.showModal();
-}
-
-function selectedFavoriteItems() {
-  return state.favorites.map((id) => fragrances.find((item) => item.id === id)).filter(Boolean);
-}
-
-function favoriteListMarkup() {
-  return selectedFavoriteItems().map((item) => `<div class="favorite-item">
-    <span>№ ${escapeHtml(item.id)}</span>
-    <strong>${escapeHtml(item.title)}</strong>
-    <button class="favorite-remove" type="button" data-remove-favorite="${escapeHtml(item.id)}" aria-label="Удалить ${escapeHtml(item.title)}" title="Удалить">×</button>
-  </div>`).join("");
 }
 
 function choiceMarkup([value, label], selectedValues, groupName, disabled = false) {
@@ -282,84 +265,12 @@ function moodChoiceMarkup([value, label], disabled = false) {
   </label>`;
 }
 
-function renderProfile() {
-  setScreen("profile");
-  const canContinue = state.favorites.length > 0 || state.novice;
-  content.innerHTML = `
-    <div class="question-heading">
-      <p class="wardrobe-kicker">Профиль вкуса · 02</p>
-      <h1 class="wardrobe-title">Какие ароматы вам уже нравятся?</h1>
-      <p class="wardrobe-lead">Добавьте до трех знакомых ароматов. Они станут отправной точкой, но мы не будем искать их копии.</p>
-    </div>
-    <div class="profile-focus">
-      <section class="profile-search-panel">
-        <div class="favorite-search">
-          <input id="favorite-search" type="search" placeholder="Например, Good Girl или FLUIDE 128" autocomplete="off" ${state.favorites.length >= 3 || state.novice ? "disabled" : ""} />
-          <div class="search-results" id="favorite-results" hidden></div>
-        </div>
-        <p class="favorite-search-hint">Поиск по названию FLUIDE, номеру или оригинальному аромату</p>
-        <div class="favorite-list favorite-list--profile">${favoriteListMarkup()}</div>
-        <div class="profile-or"><span>или</span></div>
-        <label class="novice-option${state.novice ? " is-selected" : ""}">
-          <input id="novice-toggle" type="checkbox" ${state.novice ? "checked" : ""} />
-          <span class="novice-option__mark" aria-hidden="true"></span>
-          <span><strong>Не знаю знакомых ароматов</strong><small>Собираю свой первый парфюмерный гардероб</small></span>
-        </label>
-      </section>
-    </div>
-    <div class="wardrobe-actions wardrobe-actions--centered">
-      <button class="wardrobe-button wardrobe-button--secondary" id="profile-back" type="button">Назад</button>
-      <button class="wardrobe-button" id="profile-next" type="button" ${canContinue ? "" : "disabled"}>Продолжить</button>
-    </div>`;
-  attachProfileEvents();
-}
-
-function attachProfileEvents() {
-  const search = document.querySelector("#favorite-search");
-  const results = document.querySelector("#favorite-results");
-  search?.addEventListener("input", () => {
-    const query = search.value.trim().toLowerCase();
-    if (!query) {
-      results.hidden = true;
-      results.innerHTML = "";
-      return;
-    }
-    const matches = fragrances.filter((item) => !state.favorites.includes(item.id)
-      && `fluide ${item.id} ${item.title} ${item.original}`.toLowerCase().includes(query)).slice(0, 8);
-    results.innerHTML = matches.length ? matches.map((item) => `<button class="search-result" type="button" data-favorite-id="${escapeHtml(item.id)}">
-      <span>№ ${escapeHtml(item.id)}</span><strong>${escapeHtml(item.title)}<small>${escapeHtml(item.original)}</small></strong>
-    </button>`).join("") : '<div class="search-result"><span></span><strong>Ничего не найдено</strong></div>';
-    results.hidden = false;
-  });
-  results?.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-favorite-id]");
-    if (!button || state.favorites.length >= 3) return;
-    state.favorites.push(button.dataset.favoriteId);
-    state.novice = false;
-    saveState();
-    renderProfile();
-  });
-  document.querySelectorAll("[data-remove-favorite]").forEach((button) => button.addEventListener("click", () => {
-    state.favorites = state.favorites.filter((id) => id !== button.dataset.removeFavorite);
-    saveState();
-    renderProfile();
-  }));
-  document.querySelector("#novice-toggle").addEventListener("change", (event) => {
-    state.novice = event.target.checked;
-    if (state.novice) state.favorites = [];
-    saveState();
-    renderProfile();
-  });
-  document.querySelector("#profile-back").addEventListener("click", renderGender);
-  document.querySelector("#profile-next").addEventListener("click", renderDislikes);
-}
-
 function renderDislikes() {
   setScreen("dislikes");
   const limitReached = state.dislikes.length >= 3;
   content.innerHTML = `
     <div class="question-heading">
-      <p class="wardrobe-kicker">Профиль вкуса · 03</p>
+      <p class="wardrobe-kicker">Профиль вкуса · 02</p>
       <h1 class="wardrobe-title">Что вам обычно не нравится?</h1>
       <p class="wardrobe-lead">Выберите до трех характеристик. Если ограничений нет, можно продолжить без выбора.</p>
     </div>
@@ -375,7 +286,7 @@ function renderDislikes() {
     saveState();
     renderDislikes();
   }));
-  document.querySelector("#dislikes-back").addEventListener("click", renderProfile);
+  document.querySelector("#dislikes-back").addEventListener("click", renderGender);
   document.querySelector("#dislikes-next").addEventListener("click", renderMoods);
 }
 
@@ -462,7 +373,7 @@ function candidateScore(item, roleId, selectedItems = []) {
     selectedItems,
     state,
     roleDefinitions,
-    selectedFavoriteItems(),
+    state.favorites,
   );
 }
 
@@ -481,7 +392,7 @@ function renderProcessing() {
     <p class="wardrobe-kicker">Цифровой парфюмерный стилист FLUIDE</p>
     <h1>Собираем ваш гардероб</h1>
     <div class="stylist-lines">
-      <p class="stylist-line">Анализируем любимые ароматы</p>
+      <p class="stylist-line">Учитываем ваши ответы</p>
       <p class="stylist-line">Подбираем разные характеры</p>
       <p class="stylist-line">Исключаем похожие композиции</p>
       <p class="stylist-line">Проверяем баланс гардероба</p>
@@ -565,7 +476,6 @@ function replacementCandidates(slot) {
   const currentIds = new Set(state.recommendations.map((item) => item.id));
   const others = state.recommendations.filter((_, index) => index !== slot);
   const candidates = fragrances.filter((item) => !currentIds.has(item.id)
-    && !state.favorites.includes(item.id)
     && !state.rejectedIds.includes(item.id)
     && window.FluideWardrobeEngine.genderMatches(item.gender, state.gender));
   const replacementScore = (item) => candidateScore(item, roleId, others)
@@ -723,7 +633,6 @@ fetch("./fragrances.json?v=6")
   })
   .then((items) => {
     fragrances = window.FluideWardrobeEngine.prepareItems(items);
-    state.favorites = state.favorites.filter((id) => fragrances.some((item) => item.id === id));
     state.recommendations = storedRecommendationIds
       .map((id) => fragrances.find((item) => item.id === id))
       .filter(Boolean);
