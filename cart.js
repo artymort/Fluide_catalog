@@ -18,7 +18,8 @@ function formatPrice(value) {
 function productUrl(item) {
   if (item.kind === "wardrobe") return "wardrobe.html?view=final";
   if (item.kind === "fragrance" || item.kind === "product") {
-    return `product.html?id=${encodeURIComponent(item.id)}&return=${encodeURIComponent("cart.html")}`;
+    const volume = item.kind === "fragrance" && item.volume ? `&volume=${encodeURIComponent(item.volume)}` : "";
+    return `product.html?id=${encodeURIComponent(item.id)}${volume}&return=cart.html`;
   }
   return "all.html";
 }

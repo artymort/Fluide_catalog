@@ -321,6 +321,7 @@ body[data-catalog-mode="selection"] .store-intro {
 .product-card__price { margin: 0; color: var(--ink); font-size: 14px; line-height: 1.25; font-variant-numeric: tabular-nums; }
 
 .products-empty { grid-column: 1 / -1; padding: 60px 20px; text-align: center; }
+.author-card .product-card__image { width: 76%; height: 76%; }
 
 @media (max-width: 1500px) {
   .products-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }

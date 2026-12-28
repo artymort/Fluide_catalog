@@ -1,4 +1,4 @@
-const CACHE_NAME = "fluide-shell-v112";
+const CACHE_NAME = "fluide-shell-v116";
 const APP_SHELL = [
   "./mobile.css?v=1",
   "./",
@@ -24,25 +24,42 @@ const APP_SHELL = [
   "./images/menu/petals.webp",
   "./логотип FLUIDE белый.svg",
   "./selection.css?v=7",
-  "./results.css?v=14",
+  "./results.css?v=15",
   "./hits.css?v=2",
   "./wardrobe.css?v=28",
-  "./product.css?v=15",
+  "./product.css?v=16",
   "./cart.css?v=8",
   "./coming-soon.css?v=4",
   "./pwa.js?v=38",
   "./selection.js?v=12",
   "./selection-engine.js?v=2",
-  "./results.js?v=26",
+  "./results.js?v=27",
   "./hits.js?v=7",
   "./wardrobe-engine.js?v=4",
   "./wardrobe.js?v=27",
   "./similarity-engine.js?v=1",
-  "./product.js?v=27",
-  "./cart.js?v=7",
-  "./coming-soon.js?v=5",
+  "./product.js?v=28",
+  "./cart.js?v=8",
+  "./coming-soon.js?v=6",
   "./fragrances.json?v=6",
   "./products.json?v=7",
+  "./exclusive.html",
+  "./exclusive.css?v=3",
+  "./exclusive.js?v=3",
+  "./images/icons/lucide.svg",
+  "./author-fragrances.json?v=1",
+  "./images/fragrances/author/mania-30.webp",
+  "./images/fragrances/author/mania-50.webp",
+  "./images/fragrances/author/tsedra-30.webp",
+  "./images/fragrances/author/tsedra-50.webp",
+  "./images/fragrances/author/ganash-30.webp",
+  "./images/fragrances/author/ganash-50.webp",
+  "./images/fragrances/author/edem-30.webp",
+  "./images/fragrances/author/edem-50.webp",
+  "./images/fragrances/author/alter-ego-30.webp",
+  "./images/fragrances/author/alter-ego-50.webp",
+  "./images/fragrances/author/magnetizm-30.webp",
+  "./images/fragrances/author/magnetizm-50.webp",
   "./images/fragrances/thumbs/129.webp",
   "./images/fragrances/thumbs/029.webp",
   "./images/fragrances/thumbs/195.webp",
@@ -112,7 +129,14 @@ self.addEventListener("fetch", (event) => {
           }
           return response;
         })
-        .catch(() => caches.match(request).then((cached) => cached || caches.match("./index.html")))
+        .catch(async () => {
+          const cached = await caches.match(request);
+          if (cached) return cached;
+          if (url.pathname.endsWith("/product.html") || url.pathname.endsWith("/all.html")) {
+            return caches.match(url.pathname);
+          }
+          return caches.match("./index.html");
+        })
     );
     return;
   }

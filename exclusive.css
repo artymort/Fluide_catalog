@@ -1,0 +1,165 @@
+* { box-sizing: border-box; }
+body, h1, p { margin: 0; }
+body { font: 400 1.54vw "Mazzard H", Arial, sans-serif; background: #280f20; color: #fff8ed; }
+.collection-screen {
+  position: relative;
+  isolation: isolate;
+  min-height: var(--app-height, 100dvh);
+  display: grid;
+  grid-template-rows: max(60px, 12vh) 1fr;
+  padding: env(safe-area-inset-top) max(4vw, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4vw, env(safe-area-inset-left));
+  background:
+    linear-gradient(90deg, #200c20ef, #480e28ad 31%, #7f322b14 58%, #280a1dbf 80%, #210c1cf2),
+    linear-gradient(0deg, #26071b8c, transparent 65%, #26071b55),
+    url("images/menu/petals.webp") center / cover;
+}
+
+/* Tint only the petals. The original photograph supplies the light and texture. */
+.collection-screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  color: var(--light, #ff9668);
+  background-color: var(--shade, #9e153b);
+  background-image: radial-gradient(ellipse 52% 78% at 53% 37%, currentColor 22%, transparent 92%);
+  mix-blend-mode: color;
+  opacity: var(--tint, 0);
+}
+/* Мания keeps the original coral petals. */
+.collection-screen[data-fragrance="602"] { --light: #ffba19; --shade: #123b70; --tint: 1; } /* Цедра */
+.collection-screen[data-fragrance="603"] { --light: #ffe2b7; --shade: #99522e; --tint: .95; } /* Ганаш */
+.collection-screen[data-fragrance="604"] { --light: #ed6299; --shade: #5b135c; --tint: .93; } /* Эдем */
+.collection-screen[data-fragrance="605"] { --light: #ef2938; --shade: #0b315f; --tint: 1; } /* Альтер эго */
+.collection-screen[data-fragrance="606"] { --light: #ff7800; --shade: #321e36; --tint: 1; } /* Магнетизм */
+@media (prefers-reduced-motion: no-preference) {
+  .collection-screen::before {
+    transition: color .85s ease-in-out, background-color .85s ease-in-out, opacity .85s ease-in-out;
+  }
+}
+.collection-screen :is(button, a) {
+  display: flex;
+  align-items: center;
+  font: inherit;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.collection-screen button { border: none; background: none; padding: 0; }
+.collection-screen :focus-visible { outline: 2px solid #ffcea4; outline-offset: 3px; }
+.collection-screen svg {
+  flex: none;
+  width: max(22px, 2.45vw);
+  height: max(22px, 2.45vw);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.collection-screen header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #fff4;
+  font-size: max(15px, 1.54vw);
+}
+.collection-screen header :is(a, button) { gap: .75vw; min-height: 46px; }
+.brand { position: absolute; width: 13vw; left: 50%; transform: translateX(-50%); }
+.site-cart svg { width: max(20px, 2vw); }
+#status { align-self: center; text-align: center; font-size: max(16px, 1.5vw); }
+.scene:not([hidden]) {
+  display: grid;
+  grid-template-columns: 34% 39% 27%;
+  align-content: center;
+  padding-bottom: 2vh;
+}
+.scene article { display: flex; flex-direction: column; }
+.scene h1 { margin: 2.6vh 0; font-size: 5.85vw; font-weight: 400; letter-spacing: -.043em; line-height: 1.19; }
+/* All stories share a grid cell so the longest sets its height even after reflow. */
+.story { display: grid; font-size: max(16px, 1.7vw); line-height: 1.38; text-wrap: pretty; }
+.story p { grid-area: 1 / 1; }
+.story p[hidden] { display: block; visibility: hidden; }
+.notes { font-size: max(14px, 1.36vw); color: #ffddbf; margin: 2vh 0 3vh; }
+.scene .details {
+  margin-top: auto;
+  background: #fff5e6;
+  color: #49182a;
+  font-size: max(16px, 1.6vw);
+  padding: 2.4vh 1.6vw;
+  width: 89%;
+  min-height: 48px;
+}
+.price { font-size: max(14px, 1.3vw); margin-left: auto; margin-right: 1vw; }
+.bottle { position: relative; align-self: center; height: 63vh; margin-block: -1.2vh; padding: 0 2vw; min-width: 0; }
+.bottle::before {
+  content: "";
+  position: absolute;
+  bottom: -1%;
+  left: 10%;
+  width: 80%;
+  height: 5%;
+  border-radius: 50%;
+  background: #562d3066;
+  filter: blur(.54vw);
+}
+.bottle img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(1vw 3vw 1.6vw #26021288); }
+.scene nav { display: grid; grid-auto-rows: 1fr; padding-left: 3vw; }
+.scene nav button {
+  gap: 1.4vw;
+  font-size: 2vw;
+  text-align: left;
+  width: 100%;
+  min-height: 48px;
+  border-bottom: 1px solid #fff5;
+}
+.scene small { font-size: max(11px, 1.1vw); color: #ffceb0; font-weight: 400; }
+.scene nav svg { margin-left: auto; visibility: hidden; }
+.scene [aria-pressed="true"] { color: #ffcea4; font-weight: 500; }
+.scene [aria-pressed="true"] svg { visibility: visible; }
+
+@media (orientation: portrait), (max-width: 740px) {
+  .collection-screen {
+    background: linear-gradient(0deg, #200c20f5, #340c22e6 45%, #430d2222 74%, #220c20b3), url("images/menu/petals.webp") center / cover;
+    grid-template-rows: clamp(56px, 8svh, 80px) 1fr;
+  }
+  .brand { width: min(27vw, 155px); }
+  .scene:not([hidden]) {
+    grid-template-columns: 100%;
+    grid-template-rows: minmax(168px, 1fr) auto auto;
+    row-gap: 16px;
+    padding: 16px 0;
+    width: min(100%, 560px);
+    justify-self: center;
+  }
+  .bottle { grid-row: 1; align-self: stretch; height: auto; margin: 0; padding: 0; }
+  .bottle img { position: absolute; inset: 0; }
+  .bottle::before { display: none; }
+  .scene article { text-align: center; }
+  .scene h1 { font-size: clamp(34px, 10vw, 56px); margin: 0 0 8px; }
+  .notes { margin: 0 0 16px; }
+  .story { order: 1; align-items: center; text-wrap: balance; }
+  .scene .details { order: 2; width: 100%; padding: 16px; margin-top: 16px; }
+  .scene nav { grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0; }
+  .scene nav button {
+    justify-content: center;
+    background: #fff8ed1c;
+    border: 0;
+    font-size: clamp(13px, 3.8vw, 18px);
+  }
+  .scene nav button[aria-pressed="true"] { color: #280f20; background: #ffcea4; }
+  .scene nav :is(small, svg) { display: none; }
+}
+@media (max-width: 740px) and (max-height: 750px) {
+  .scene:not([hidden]) { row-gap: 12px; padding: 12px 0; }
+  .scene .details { padding: 12px 16px; margin-top: 12px; }
+  .notes { margin-bottom: 8px; }
+  .story { font-size: 15px; }
+  .scene nav button { min-height: 44px; }
+}
+@media (max-width: 740px) and (max-height: 640px) {
+  .scene:not([hidden]) { grid-template-rows: minmax(128px, 1fr) auto auto; row-gap: 8px; padding: 8px 0; }
+  .story { font-size: 14px; }
+}

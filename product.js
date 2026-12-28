@@ -10,7 +10,10 @@ const fragrancePrices = {
   "Селектив": { 30: 3490, 50: 4990 },
 };
 
-if (returnUrl && /^(?:all|results|hits|wardrobe|product|cart)\.html(?:\?|$)/.test(returnUrl)) {
+if (/^exclusive\.html#\d+$/.test(returnUrl)) {
+  backLink.href = returnUrl;
+  backLink.setAttribute("aria-label", "Вернуться в эксклюзивную коллекцию");
+} else if (returnUrl && /^(?:all|results|hits|wardrobe|product|cart)\.html(?:\?|$)/.test(returnUrl)) {
   backLink.href = returnUrl;
   if (returnUrl === "wardrobe.html?view=final") backLink.setAttribute("aria-label", "Вернуться к готовому гардеробу");
   else if (returnUrl.startsWith("wardrobe.html")) backLink.setAttribute("aria-label", "Вернуться к примерке");
@@ -118,13 +121,17 @@ function readCartItems() {
 }
 
 function renderProduct(item, items) {
-  const prices = fragrancePrices[item.category];
+  const variants = item.variants || Object.entries(fragrancePrices[item.category] || {}).map(([size, price]) => ({
+    size, price, image: item.image,
+  }));
+  const initial = variants.find(variant => variant.size === productParams.get("volume")) || variants[0];
+  const image = initial?.image || item.image;
   const gender = capitalizeLabel(item.gender);
   const category = capitalizeLabel(item.category);
   const group = capitalizeLabel(item.group || item.families?.[0]);
-  const similarItems = window.FluideSimilarity.rankSimilar(item, items, 4);
-  const visual = item.image
-    ? `<img class="detail-visual__image" src="${escapeHtml(item.image)}" alt="Флакон ${escapeHtml(item.title)}" />
+  const similarItems = item.variants ? [] : window.FluideSimilarity.rankSimilar(item, items, 4);
+  const visual = image
+    ? `<img class="detail-visual__image" src="${escapeHtml(image)}" alt="Флакон ${escapeHtml(item.title)}" />
        <span class="detail-visual__number detail-visual__number--with-image">${escapeHtml(item.id)}</span>`
     : `<span class="detail-visual__number">${escapeHtml(item.id)}</span>`;
   document.title = `FLUIDE ${item.title}`;
@@ -136,24 +143,24 @@ function renderProduct(item, items) {
     </div>
     <div class="detail-content">
       <h1>${escapeHtml(item.title)}</h1>
+      ${item.variants ? `<p class="detail-original">${escapeHtml(category)} FLUIDE ATELIER</p>` : `
       <p class="detail-original">По мотивам: ${escapeHtml(item.original)}</p>
 
       <div class="detail-facts">
         <div class="detail-fact"><span>Пол</span><strong>${escapeHtml(gender)}</strong></div>
         <div class="detail-fact"><span>Категория</span><strong>${escapeHtml(category)}</strong></div>
         <div class="detail-fact"><span>Группа</span><strong>${escapeHtml(group)}</strong></div>
-      </div>
+      </div>`}
 
-      ${prices ? `<section class="purchase-panel" aria-labelledby="volume-title">
+      ${initial ? `<section class="purchase-panel" aria-labelledby="volume-title">
         <div class="purchase-panel__heading">
           <div><span>Выберите объем</span><strong id="volume-title">Парфюмерная вода</strong></div>
           <div class="volume-options" role="group" aria-label="Объем аромата">
-            <button class="volume-option is-active" type="button" data-volume="30" aria-pressed="true">30 мл</button>
-            <button class="volume-option" type="button" data-volume="50" aria-pressed="false">50 мл</button>
+            ${variants.map(({ size }) => `<button class="volume-option" type="button" data-volume="${size}">${size} мл</button>`).join("")}
           </div>
         </div>
         <div class="purchase-panel__action">
-          <div><span>Стоимость</span><strong id="selected-price">${formatPrice(prices[30])}</strong></div>
+          <div><span>Стоимость</span><strong id="selected-price">${formatPrice(initial.price)}</strong></div>
           <button class="add-to-cart" id="add-to-cart" type="button">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l-1.4 12H5.4L4 7Z"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/></svg>
             <span>Добавить в корзину</span>
@@ -161,18 +168,19 @@ function renderProduct(item, items) {
         </div>
       </section>` : ""}
 
+      ${item.description ? `<div class="detail-description">${item.description.split("\n\n").map(p => `<p>${escapeHtml(p)}</p>`).join("")}</div>` : ""}
       <section class="detail-notes">
         <h2>Ноты аромата</h2>
         ${notesMarkup(item.notes)}
       </section>
     </div>
-    <section class="similar-products" aria-labelledby="similar-title">
+    ${similarItems.length ? `<section class="similar-products" aria-labelledby="similar-title">
       <div class="similar-products__heading"><h2 id="similar-title">Похожие ароматы</h2></div>
       <div class="similar-grid">${similarItems.map(similarCardMarkup).join("")}</div>
-    </section>`;
+    </section>` : ""}`;
 
-  if (!prices) return;
-  let selectedVolume = 30;
+  if (!initial) return;
+  let selected = initial;
   const priceLabel = document.querySelector("#selected-price");
   const volumeCaption = document.querySelector("#detail-volume-caption");
   const addButton = document.querySelector("#add-to-cart");
@@ -183,35 +191,36 @@ function renderProduct(item, items) {
   }
 
   function syncPurchaseState() {
-    priceLabel.textContent = formatPrice(prices[selectedVolume]);
-    volumeCaption.textContent = `${selectedVolume} мл`;
+    priceLabel.textContent = formatPrice(selected.price);
+    volumeCaption.textContent = `${selected.size} мл`;
+    if (item.variants) detail.querySelector(".detail-visual__image").src = selected.image;
     document.querySelectorAll("[data-volume]").forEach((button) => {
-      const active = Number(button.dataset.volume) === selectedVolume;
+      const active = button.dataset.volume === selected.size;
       button.classList.toggle("is-active", active);
       button.setAttribute("aria-pressed", String(active));
     });
-    const alreadyAdded = variantInCart(selectedVolume);
+    const alreadyAdded = variantInCart(Number(selected.size));
     addButton.disabled = alreadyAdded;
     addButtonLabel.textContent = alreadyAdded ? "Уже в корзине" : "Добавить в корзину";
   }
 
   document.querySelectorAll("[data-volume]").forEach((button) => button.addEventListener("click", () => {
-    selectedVolume = Number(button.dataset.volume);
+    selected = variants.find(variant => variant.size === button.dataset.volume);
     syncPurchaseState();
   }));
 
   addButton.addEventListener("click", () => {
-    if (variantInCart(selectedVolume)) return;
+    if (variantInCart(Number(selected.size))) return;
     window.FluideCart.add({
       kind: "fragrance",
       id: item.id,
       title: item.title,
       typeLabel: "Парфюмерная вода",
       category: item.category,
-      volume: selectedVolume,
-      price: prices[selectedVolume],
+      volume: Number(selected.size),
+      price: selected.price,
       quantity: 1,
-      image: item.thumbnail || item.image || "",
+      image: item.thumbnail || selected.image || "",
     });
     syncPurchaseState();
   });
@@ -359,6 +368,12 @@ fetch("./fragrances.json?v=6")
   .then(async (items) => {
     const item = items.find((fragrance) => fragrance.id === id);
     if (item) return renderProduct(item, items);
+    if (/^\d+$/.test(id)) {
+      const authors = await fetch("./author-fragrances.json?v=1").then(response => response.json());
+      const author = authors.find(entry => entry.id === id);
+      if (author) return renderProduct(author, authors);
+      throw new Error("Аромат не найден");
+    }
     const response = await fetch("./products.json?v=7");
     const products = await response.json();
     const product = products.find((entry) => entry.id === id);

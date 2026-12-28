@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#280f20">
+  <title>FLUÍDE — Авторские ароматы</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="app-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="fonts.css?v=1">
+  <link rel="stylesheet" href="exclusive.css?v=3">
+  <link rel="stylesheet" href="session.css?v=1">
+</head>
+<body>
+  <main class="collection-screen">
+    <header>
+      <a href="index.html#menu">
+        <svg aria-hidden="true"><use href="images/icons/lucide.svg#arrow-left"/></svg>Меню
+      </a>
+      <img class="brand" src="логотип FLUIDE белый.svg" alt="FLUÍDE ATELIER">
+      <button class="site-cart" type="button">
+        <svg aria-hidden="true"><use href="images/icons/lucide.svg#shopping-bag"/></svg>Корзина
+      </button>
+    </header>
+    <p id="status" role="status">Загрузка коллекции…</p>
+    <div class="scene" hidden>
+      <article aria-live="polite">
+        <h1></h1>
+        <div class="story"></div>
+        <p class="notes"></p>
+        <a class="details">Подробнее <span class="price"></span>
+          <svg aria-hidden="true"><use href="images/icons/lucide.svg#arrow-right"/></svg>
+        </a>
+      </article>
+      <a class="bottle"><img alt=""></a>
+      <nav aria-label="Ароматы коллекции"></nav>
+    </div>
+    <template id="choice">
+      <button type="button" aria-pressed="false">
+        <small aria-hidden="true"></small><span></span>
+        <svg aria-hidden="true"><use href="images/icons/lucide.svg#arrow-right"/></svg>
+      </button>
+    </template>
+  </main>
+  <script src="pwa.js?v=38"></script>
+  <script src="session.js?v=2"></script>
+  <script src="exclusive.js?v=3"></script>
+</body>
+</html>

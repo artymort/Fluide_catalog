@@ -143,8 +143,8 @@ function groupToneClass(value) {
 }
 
 function cardMarkup(item) {
+  const returnUrl = `${catalogPage}${window.location.search}`;
   if (item.kind === "product") {
-    const returnUrl = `${catalogPage}${window.location.search}`;
     const details = [item.typeLabel, item.volume].filter(Boolean);
     const cardImage = item.thumbnail || item.image;
     const visual = cardImage
@@ -161,30 +161,30 @@ function cardMarkup(item) {
         </div>
       </a>`;
   }
-  const gender = capitalizeLabel(item.gender);
-  const category = capitalizeLabel(item.category);
-  const group = capitalizeLabel(item.group || item.families[0], "Аромат");
-  const groupTone = groupToneClass(group);
-  const price = fragrancePrices[item.category]?.[30];
-  const returnUrl = `${catalogPage}${window.location.search}`;
-  const cardImage = item.thumbnail || item.image;
+  const author = Boolean(item.variants);
+  const subtitle = author ? item.highlights : item.original;
+  const tags = author ? item.variants.map(v => `${v.size} мл`) : [capitalizeLabel(item.gender), capitalizeLabel(item.category)];
+  const group = author ? item.category : capitalizeLabel(item.group || item.families[0], "Аромат");
+  const groupTone = author ? "fragrance-group--floral" : groupToneClass(group);
+  const price = author ? Math.min(...item.variants.map(v => v.price)) : fragrancePrices[item.category]?.[30];
+  const cardImage = author ? item.variants[0].image : item.thumbnail || item.image;
   const visual = cardImage
     ? `<img class="product-card__image" src="${cardImage}" alt="Флакон ${item.title}" loading="lazy" decoding="async" />
         <span class="product-card__number product-card__number--with-image">${item.id}</span>`
     : `<span class="product-card__number">${item.id}</span>`;
   return `
-    <a class="product-card" href="product.html?id=${encodeURIComponent(item.id)}&return=${encodeURIComponent(returnUrl)}">
+    <a class="product-card${author ? " author-card" : ""}" href="product.html?id=${encodeURIComponent(item.id)}&return=${encodeURIComponent(returnUrl)}">
       <div class="product-card__visual">
         <span class="product-card__meta">FLUIDE ATELIER</span>
         ${visual}
       </div>
       <div class="product-card__body">
         <h2>${item.title}</h2>
-        <p class="product-card__original">${item.original}</p>
+        <p class="product-card__original">${escapeHtml(subtitle)}</p>
         <div class="product-card__meta-lines">
           <div class="product-card__tags product-card__tags--fragrance">
             <div class="product-card__tag-row">
-              <span>${escapeHtml(gender)}</span><span>${escapeHtml(category)}</span>
+              ${tags.map(tag => `<span>${escapeHtml(tag)}</span>`).join("")}
             </div>
             <span class="fragrance-group ${groupTone}">${escapeHtml(group)}</span>
           </div>
@@ -225,11 +225,12 @@ function applyFilters() {
       return;
     }
     const filtered = fragrances.filter((item) => {
-      const haystack = `${item.id} ${item.title} ${item.original || ""} ${item.typeLabel || ""}`.toLowerCase();
+      const haystack = `${item.id} ${item.title} ${item.original || ""} ${item.typeLabel || ""} ${item.variants ? item.category : ""}`.toLowerCase();
       if (!allowedTypes.includes(item.productType)) return false;
       if (subtypes.length && !subtypes.includes(item.productType)) return false;
       if (query && !haystack.includes(query)) return false;
       if (item.kind === "product") return item.productType === "solid-perfume" ? !fragranceMetadataActive : true;
+      if (item.variants && (occasions.length || seasons.length)) return false;
       if (catalogGender && !genderValuesForSelection(catalogGender).includes(item.gender)) return false;
       return (!catalogFamilies.length || catalogFamilies.some((family) => item.families.includes(family)))
         && metadataMatches(item, "occasion", occasions)
@@ -377,16 +378,20 @@ resetButton.addEventListener("click", () => {
 
 configurePageMode();
 
-const requests = [fetch("./fragrances.json?v=6").then((response) => {
+async function loadCatalog(url) {
+  const response = await fetch(url);
   if (!response.ok) throw new Error("Не удалось загрузить каталог");
   return response.json();
-})];
-if (usesCatalogSections) requests.push(fetch("./products.json?v=7").then((response) => response.json()));
+}
 
-Promise.all(requests)
-  .then(([fragranceData, productData = []]) => {
+Promise.all([
+  loadCatalog("./fragrances.json?v=6"),
+  usesCatalogSections ? loadCatalog("./products.json?v=7") : [],
+  isAllMode ? loadCatalog("./author-fragrances.json?v=1") : [],
+])
+  .then(([fragranceData, productData, authors]) => {
     fragrances = [
-      ...fragranceData.map((item) => ({ ...item, kind: "fragrance", productType: "fragrance" })),
+      ...[...fragranceData, ...authors].map((item) => ({ ...item, kind: "fragrance", productType: "fragrance" })),
       ...productData,
     ];
     applyQueryDefaults();
