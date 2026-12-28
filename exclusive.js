@@ -5,6 +5,36 @@ const bottle = scene.querySelector(".bottle");
 const details = scene.querySelector(".details");
 const screenElement = document.querySelector(".collection-screen");
 
+// Keep the previous bottle in place until the next image is ready to paint.
+async function showBottle(src, title) {
+  const label = "Открыть аромат «" + title + "»";
+  bottle.setAttribute("aria-label", label);
+  const current = bottle.querySelector("img");
+  if (!current.hasAttribute("src")) {
+    current.src = src;
+    return;
+  }
+  if (current.getAttribute("src") === src) return;
+
+  const next = new Image();
+  next.alt = "";
+  next.src = src;
+  const target = bottle.href;
+  try {
+    await next.decode();
+  } catch {
+    if (bottle.href === target) bottle.replaceChildren(next);
+    return;
+  }
+  if (bottle.href !== target || current !== bottle.firstElementChild) return;
+  bottle.prepend(next);
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const fade = current.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: "forwards" });
+    await fade.finished;
+  }
+  current.remove();
+}
+
 function showCollection(items) {
   const template = document.querySelector("#choice");
   const story = scene.querySelector(".story");
@@ -34,9 +64,8 @@ function showCollection(items) {
     descriptions.forEach((paragraph, i) => { paragraph.hidden = i !== index; });
     scene.querySelector(".notes").textContent = item.highlights;
     scene.querySelector(".price").textContent = "от " + variant.price.toLocaleString("ru-RU") + " ₽";
-    bottle.querySelector("img").src = variant.image;
-    bottle.querySelector("img").alt = "Открыть аромат «" + title + "»";
     bottle.href = details.href = "product.html?id=" + item.id + "&return=" + encodeURIComponent(returnUrl);
+    showBottle(variant.image, title);
     history.replaceState(history.state, "", "#" + item.id);
   }
 

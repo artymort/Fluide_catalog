@@ -1,4 +1,4 @@
-const CACHE_NAME = "fluide-shell-v116";
+const CACHE_NAME = "fluide-shell-v117";
 const APP_SHELL = [
   "./mobile.css?v=1",
   "./",
@@ -44,8 +44,8 @@ const APP_SHELL = [
   "./fragrances.json?v=6",
   "./products.json?v=7",
   "./exclusive.html",
-  "./exclusive.css?v=3",
-  "./exclusive.js?v=3",
+  "./exclusive.css?v=4",
+  "./exclusive.js?v=4",
   "./images/icons/lucide.svg",
   "./author-fragrances.json?v=1",
   "./images/fragrances/author/mania-30.webp",
